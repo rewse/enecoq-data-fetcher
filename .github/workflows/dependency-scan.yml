@@ -33,7 +33,7 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
 
       - name: Setup Aikido Safe Chain
-        uses: rewse/actions/setup-safe-chain@b06697c94c0963f81fe1d00c0414548c76f93330  # v1.1.13
+        uses: rewse/actions/setup-safe-chain@7b571aa890f871ca5397fdf838d1a24cf020417b  # v1.1.14
 
       - name: Install dependencies with Aikido Safe Chain
         run: uv sync --safe-chain-skip-minimum-package-age
