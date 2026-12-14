@@ -33,7 +33,7 @@ jobs:
           enable-cache: false
 
       - name: Setup Aikido Safe Chain
-        uses: rewse/actions/setup-safe-chain@v2.2.0
+        uses: rewse/actions/setup-safe-chain@v2.3.2
 
       # uv.lock does not cover the isolated build environment, so
       # build-requirements.txt pins the build backend and its dependencies
