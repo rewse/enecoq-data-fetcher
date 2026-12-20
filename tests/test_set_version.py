@@ -73,7 +73,7 @@ def test_set_rejects_invalid_tags():
     with tempfile.TemporaryDirectory() as tmpdir:
         root = _make_tree(tmpdir)
 
-        for tag in ("1.2.4", "v1.2", "v1.2.4-rc1", "v1.2.4\n"):
+        for tag in ("1.2.4", "v1.2", "v1.2.4-rc1", "v1.2.4\n", "v1.2.010", "v01.2.4"):
             result = _set(root, tag)
             assert result.returncode == 1, tag
             assert "invalid release tag" in result.stderr

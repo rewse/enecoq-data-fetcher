@@ -10,7 +10,7 @@
 set -euo pipefail
 
 readonly RELEASE_BRANCH="main"
-readonly TAG_PATTERN='^v([0-9]+)\.([0-9]+)\.([0-9]+)$'
+readonly TAG_PATTERN='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$'
 
 die() {
   echo "Error: $*" >&2
@@ -47,13 +47,22 @@ git fetch --quiet origin "$RELEASE_BRANCH"
   || die "$RELEASE_BRANCH is not in sync with origin/$RELEASE_BRANCH"
 
 # Origin is the record of published releases, so local-only tags do not count.
+# Without --refs, an annotated tag also lists the commit it points at.
+remote_tags="$(git ls-remote --tags origin)"
+head_commit="$(git rev-parse HEAD)"
 latest=""
-while read -r _ ref; do
+released=""
+while read -r object ref; do
   name="${ref#refs/tags/}"
-  [[ "$name" =~ $TAG_PATTERN ]] && latest+="${name#v}"$'\n'
-done < <(git ls-remote --tags --refs origin)
-latest="$(printf '%s' "$latest" | sort -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
+  name="${name%^\{\}}"
+  [[ "$name" =~ $TAG_PATTERN ]] || continue
+  latest+="${name#v}"$'\n'
+  [[ "$object" == "$head_commit" ]] && released="$name"
+done <<<"$remote_tags"
+latest="$(printf '%s' "$latest" | sort -u -t . -k 1,1n -k 2,2n -k 3,3n | tail -n 1)"
 [[ -n "$latest" ]] || die "No release tag found on origin"
+# A second tag on a released commit would repeat that release's notes.
+[[ -z "$released" ]] || die "HEAD is already released as $released"
 [[ "v$latest" =~ $TAG_PATTERN ]]
 major="${BASH_REMATCH[1]}"
 minor="${BASH_REMATCH[2]}"
@@ -73,7 +82,8 @@ git tag "$tag"
 echo "Tagged HEAD as $tag (previous release v$latest)"
 
 if [[ "$push" == true ]]; then
-  git push origin "refs/tags/$tag"
+  # push.followTags would also send other annotated tags.
+  git push --no-follow-tags origin "refs/tags/$tag"
 else
-  echo "Run 'git push origin refs/tags/$tag' to publish"
+  echo "Run 'git push --no-follow-tags origin refs/tags/$tag' to publish"
 fi

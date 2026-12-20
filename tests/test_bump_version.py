@@ -66,12 +66,17 @@ def _make_repo(tmpdir, tag: str | None = "v1.2.3"):
     _git(work, "push", "--quiet", "-u", "origin", "main")
     if tag:
         _push_tag(work, tag)
+    # Leave HEAD unreleased, as after work merged since the last release.
+    _git(work, "commit", "--quiet", "--allow-empty", "-m", "feat: work")
+    _git(work, "push", "--quiet", "origin", "main")
     return work
 
 
-def _push_tag(work, tag):
-    """Tag HEAD, push the tag to origin, and keep it locally."""
-    _git(work, "tag", tag)
+def _push_tag(work, tag, rev=None):
+    """Tag rev (the initial commit by default), push the tag, and keep it."""
+    if rev is None:
+        rev = _git(work, "rev-list", "--max-parents=0", "HEAD")
+    _git(work, "tag", tag, rev)
     _git(work, "push", "--quiet", "origin", tag)
 
 
@@ -99,7 +104,7 @@ def _commit_count(work):
 
 def _remote_tags(work):
     """Return the tag names on origin."""
-    lines = _git(work, "ls-remote", "--tags", "origin").splitlines()
+    lines = _git(work, "ls-remote", "--tags", "--refs", "origin").splitlines()
     return {line.split("refs/tags/")[1] for line in lines}
 
 
@@ -118,7 +123,7 @@ def test_bump_patch_tags_head_without_commit():
         assert _commit_count(work) == commits
         assert _version(work) == PLACEHOLDER
         assert _remote_tags(work) == {"v1.2.3"}
-        assert "git push origin refs/tags/v1.2.4" in result.stdout
+        assert "git push --no-follow-tags origin refs/tags/v1.2.4" in result.stdout
     print("✓ Bump patch tags HEAD without commit test passed")
 
 
@@ -128,6 +133,8 @@ def test_bump_minor_and_major_reset_lower_parts():
         work = _make_repo(tmpdir)
         assert _bump(work, "minor", "--push").returncode == 0
         assert "v1.3.0" in _remote_tags(work)
+        _git(work, "commit", "--quiet", "--allow-empty", "-m", "feat: more")
+        _git(work, "push", "--quiet", "origin", "main")
         assert _bump(work, "major").returncode == 0
         assert "v2.0.0" in _git(work, "tag", "--list")
     print("✓ Bump minor and major test passed")
@@ -170,12 +177,45 @@ def test_bump_ignores_malformed_tags():
         work = _make_repo(tmpdir)
         _push_tag(work, "v9.9.9-rc1")
         _push_tag(work, "8.0.0")
+        _push_tag(work, "v1.2.010")
+        _push_tag(work, "v01.9.0")
 
         result = _bump(work, "patch")
 
         assert result.returncode == 0, result.stderr
         assert "v1.2.4" in _git(work, "tag", "--list")
     print("✓ Bump ignores malformed tags test passed")
+
+
+def test_bump_refuses_released_head():
+    """Test that a commit already released is not tagged again."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        work = _make_repo(tmpdir)
+        _git(work, "tag", "--annotate", "--message", "v1.2.4", "v1.2.4")
+        _git(work, "push", "--quiet", "origin", "v1.2.4")
+        _git(work, "tag", "--delete", "v1.2.4")
+
+        result = _bump(work, "patch")
+
+        assert result.returncode != 0
+        assert "HEAD is already released as v1.2.4" in result.stderr
+        assert _remote_tags(work) == {"v1.2.3", "v1.2.4"}
+        assert "v1.2.5" not in _git(work, "tag", "--list")
+    print("✓ Bump refuses released HEAD test passed")
+
+
+def test_bump_push_ignores_follow_tags():
+    """Test that push.followTags does not send other annotated tags."""
+    with tempfile.TemporaryDirectory() as tmpdir:
+        work = _make_repo(tmpdir)
+        _git(work, "config", "push.followTags", "true")
+        _git(work, "tag", "--annotate", "--message", "draft", "draft")
+
+        result = _bump(work, "patch", "--push")
+
+        assert result.returncode == 0, result.stderr
+        assert _remote_tags(work) == {"v1.2.3", "v1.2.4"}
+    print("✓ Bump push ignores followTags test passed")
 
 
 def test_bump_fails_without_tags():
@@ -276,6 +316,8 @@ if __name__ == "__main__":
     test_bump_with_push_sends_only_the_tag()
     test_bump_uses_tags_only_on_origin()
     test_bump_ignores_malformed_tags()
+    test_bump_refuses_released_head()
+    test_bump_push_ignores_follow_tags()
     test_bump_fails_without_tags()
     test_bump_refuses_unclean_tree()
     test_bump_refuses_other_branch()
