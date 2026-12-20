@@ -2,9 +2,9 @@
 
 help:
 	@echo "Available commands:"
-	@echo "  make release-patch  - Bump patch version (x.x.1) and push"
-	@echo "  make release-minor  - Bump minor version (x.1.0) and push"
-	@echo "  make release-major  - Bump major version (1.0.0) and push"
+	@echo "  make release-patch  - Tag the next patch version (x.x.1) and push the tag"
+	@echo "  make release-minor  - Tag the next minor version (x.1.0) and push the tag"
+	@echo "  make release-major  - Tag the next major version (1.0.0) and push the tag"
 
 release-patch:
 	@./scripts/bump_version.sh patch --push
