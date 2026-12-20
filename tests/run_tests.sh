@@ -44,6 +44,7 @@ run_suite "Logger" tests/test_logger.py
 run_suite "CLI" tests/test_cli.py
 run_suite "Release script" tests/test_bump_version.py
 run_suite "Version script" tests/test_set_version.py
+run_suite "Release tags" tests/test_release_tags.py
 
 echo "=== Property-Based Tests ==="
 echo ""
