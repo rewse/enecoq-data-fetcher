@@ -262,6 +262,7 @@ def test_bump_refuses_invalid_arguments():
         for args in (("build",), ("patch", "--force"), ()):
             result = _bump(work, *args)
             _assert_refused(work, result, head)
+            assert result.returncode == 2
             assert "Usage" in result.stderr
         assert "v1.2.4" not in _git(work, "tag", "--list")
     print("✓ Bump refuses invalid arguments test passed")

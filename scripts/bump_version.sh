@@ -19,7 +19,7 @@ die() {
 
 usage() {
   echo "Usage: $0 {major|minor|patch} [--push]" >&2
-  exit 1
+  exit 2
 }
 
 cd "$(dirname "$0")/.."
