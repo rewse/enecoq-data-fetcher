@@ -35,11 +35,25 @@ jobs:
       - name: Setup Aikido Safe Chain
         uses: rewse/actions/setup-safe-chain@v2.3.2
 
+      # The repository keeps a placeholder version, so the build reports the
+      # tag's version only after this step.
+      - name: Set the version from the tag
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: scripts/set_version.sh "$TAG_NAME"
+
       # uv.lock does not cover the isolated build environment, so
       # build-requirements.txt pins the build backend and its dependencies
       # by hash.
       - name: Build package
         run: uv build --build-constraints build-requirements.txt --require-hashes
+
+      # Confirms that the written version reached the built wheel, so nothing
+      # is published under the placeholder version.
+      - name: Check the tag against the built version
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+        run: test -f "dist/enecoq_data_fetcher-${TAG_NAME#v}-py3-none-any.whl"
 
       - name: Upload distributions
         uses: actions/upload-artifact@v7.0.2

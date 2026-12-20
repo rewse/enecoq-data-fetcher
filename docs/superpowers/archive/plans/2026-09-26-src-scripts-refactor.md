@@ -8,7 +8,7 @@
 
 **Tech Stack:** Python 3.10 以上、Click、Playwright（`playwright.sync_api`）、PyYAML、uv、bash
 
-**Spec:** `docs/superpowers/specs/2026-09-26-src-scripts-refactor-design.md`
+**Spec:** `docs/superpowers/archive/specs/2026-09-26-src-scripts-refactor-design.md`
 
 ## Global Constraints
 
