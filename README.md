@@ -5,7 +5,7 @@ enecoQ から電力使用量、電力使用料金、CO2 排出量を取得する
 ## 必要要件
 
 - CYBERHOME（enecoQ）のアカウント
-- Python 3.10 以上
+- Python 3.11 以上
 
 ## インストール
 
