@@ -33,7 +33,7 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
 
       - name: Setup Aikido Safe Chain
-        uses: rewse/actions/setup-safe-chain@v2.3.2
+        uses: rewse/actions/setup-safe-chain@v2.3.5
 
       - name: Install dependencies with Aikido Safe Chain
         run: uv sync --safe-chain-skip-minimum-package-age
@@ -45,7 +45,7 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932  # v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e  # v2.8.0
 
   # Fails only on vulnerabilities the PR introduces, so a PR is not blocked
   # by ones already on main.
@@ -56,4 +56,4 @@ jobs:
       actions: read
       contents: read
       security-events: write
-    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@32d3cd482bdadfb38b186c0ad1b031902d55d932  # v2.7.1
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@a2b667c3c1f146327c5e3ec33cc24173895ae77e  # v2.8.0
